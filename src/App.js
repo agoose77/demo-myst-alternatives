@@ -1,24 +1,41 @@
-import logo from './logo.svg';
-import './App.css';
+import { createContext, useContext } from "react";
+import yaml from "js-yaml";
+
+import { MyST } from "myst-to-react";
+
+import "./App.css";
+
+const RendererContext = createContext(null);
+
+function YamlRenderer(props) {
+  const ast = yaml.load(props.yaml);
+  const previewAST = {
+    type: "code",
+    value: props.yaml,
+    lang: "yaml",
+  };
+  return (
+    <div>
+      <MyST ast={previewAST} />
+      <MyST ast={ast} />
+    </div>
+  );
+}
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <RendererContext value="pdf">
+      <YamlRenderer
+        yaml={`
+        type: root
+        children:
+        - type: paragraph
+          children:
+          - type: text
+            value: Hello World
+      `}
+      />
+    </RendererContext>
   );
 }
 
