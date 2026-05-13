@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@myst-theme/anywidget": "^1.3.0",
     "@myst-theme/providers": "^1.3.0",
     "classnames": "^2.5.1",
     "js-yaml": "^4.1.1",
