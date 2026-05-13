@@ -8,6 +8,9 @@ import "./App.css";
 
 const RendererContext = React.createContext(null);
 
+const UNSUPPORTED = "unsupported";
+const NOT_RANKABLE = "not-rankable";
+
 function YamlRenderer(props) {
   const renderer = React.useContext(RendererContext);
   const ast = yaml.load(props.yaml);
@@ -45,60 +48,80 @@ const RANKED_EXTENSIONS = {
   web: [/\.gif$/, /\.svg$/, /\.webp$/, /\.png$/, /\.jpe?g$/],
 };
 
-function filterAlternatives(child, renderer) {
-  switch (child.type) {
+function filterAlternatives(node, renderer) {
+  switch (node.type) {
     // Keep only supported images
     case "image": {
       const extensions = RANKED_EXTENSIONS[renderer];
-      if (extensions.some((pattern) => pattern.test(child.url))) {
-        return [false, child];
+      const index = extensions.findIndex((e) => e.test(node.url));
+      if (index === -1) {
+        return [UNSUPPORTED, null];
       } else {
-        return [true, null];
+        return [index, node];
       }
     }
     // Keep only branches that aren't filtered
     case "alternatives": {
-      const newChildren = [];
+      let bestScore = NOT_RANKABLE;
+      let bestChild = undefined;
 
-      child.children.forEach((c) => {
-        const [didFilter, nextChild] = filterAlternatives(c, renderer);
-        if (!didFilter) {
-          newChildren.push(nextChild);
+      node.children.forEach((c) => {
+        const [index, nextChild] = filterAlternatives(c, renderer);
+        // Filtered
+        if (index === UNSUPPORTED) {
+          return;
+        }
+        // Winner
+        if (
+          bestScore === NOT_RANKABLE ||
+          (index !== NOT_RANKABLE && index < bestScore)
+        ) {
+          bestScore = index;
+          bestChild = nextChild;
         }
       });
 
       const newChild = {
-        ...child,
-        children: newChildren,
+        ...node,
+        children: [bestChild],
       };
-      return [false, newChild];
+      return [bestScore, newChild];
     }
     default: {
     }
   }
 
   // Recurse into parent-like node
-  if (child.children !== undefined) {
+  if (node.children !== undefined) {
     const newChildren = [];
-    let filtered = false;
+    let bestScore = NOT_RANKABLE;
 
-    child.children.forEach((c) => {
-      const [didFilter, nextChild] = filterAlternatives(c, renderer);
-      if (!didFilter) {
-        newChildren.push(nextChild);
+    for (const child of node.children) {
+      const [childScore, nextChild] = filterAlternatives(child, renderer);
+
+      // If child is unsupported, early-return and propagate
+      if (childScore === UNSUPPORTED) {
+        return [UNSUPPORTED, node];
       }
-      filtered = filtered || didFilter;
-    });
+
+      if (
+        bestScore === NOT_RANKABLE ||
+        (childScore !== NOT_RANKABLE && childScore < bestScore)
+      ) {
+        bestScore = childScore;
+      }
+      newChildren.push(nextChild);
+    }
 
     const newChild = {
-      ...child,
+      ...node,
       children: newChildren,
     };
-    return [filtered, newChild];
+    return [bestScore, newChild];
   }
   // Directly return value-like node
   else {
-    return [false, child];
+    return [NOT_RANKABLE, node];
   }
 }
 
