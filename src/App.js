@@ -1,5 +1,6 @@
 import React from "react";
 import yaml from "js-yaml";
+import classNames from "classnames";
 
 import { MyST, DEFAULT_RENDERERS } from "myst-to-react";
 import { ThemeProvider, mergeRenderers } from "@myst-theme/providers";
@@ -29,7 +30,7 @@ function YamlRenderer(props) {
     children: ast,
   };
   return (
-    <div className="p-4 shadow-md w-[32rem]">
+    <div className="p-4 shadow-md">
       <h2 className="tracking-tight text-2xl font-medium ">{props.title}</h2>
 
       <h3 className="tracking-tight text-md font-semibold">AST</h3>
@@ -43,17 +44,41 @@ function YamlRenderer(props) {
   );
 }
 
-const RANKED_EXTENSIONS = {
-  pdf: [/\.png$/, /\.jpe?g$/],
-  web: [/\.gif$/, /\.svg$/, /\.webp$/, /\.png$/, /\.jpe?g$/],
+function imageWithExt(ext) {
+  return (node) => {
+    return node.type === "image" && node.url.match(new RegExp(`\.${ext}$`));
+  };
+}
+function nodeOfType(type, attrs = {}) {
+  return (node) =>
+    node.type === type &&
+    Object.entries(attrs).every(([attr, value]) => node[attr] === value);
+}
+
+const LEAF_CONTENT_RANKING = {
+  pdf: [
+    nodeOfType("raw", { lang: "typst" }),
+    imageWithExt("pdf"),
+    imageWithExt("png"),
+    imageWithExt("jpe?g"),
+  ],
+  web: [
+    nodeOfType("anywidget"),
+    nodeOfType("html"),
+    imageWithExt("gif"),
+    imageWithExt("svg"),
+    imageWithExt("webp"),
+    imageWithExt("png"),
+    imageWithExt("jpe?g"),
+  ],
 };
 
 function filterAlternatives(node, renderer) {
   switch (node.type) {
     // Keep only supported images
     case "image": {
-      const extensions = RANKED_EXTENSIONS[renderer];
-      const index = extensions.findIndex((e) => e.test(node.url));
+      const matchers = LEAF_CONTENT_RANKING[renderer];
+      const index = matchers.findIndex((e) => e(node));
       if (index === -1) {
         return [UNSUPPORTED, null];
       } else {
@@ -143,13 +168,15 @@ const RENDERERS = mergeRenderers([
 
 function RendererSelector(props) {
   return (
-    <select
-      value={props.renderer} // ...force the select's value to match the state variable...
-      onChange={(e) => props.setRenderer(e.target.value)} // ... and update the state variable on any change!
-    >
-      <option value="pdf">PDF</option>
-      <option value="web">Web</option>
-    </select>
+    <div className={classNames("p-2 z-10  bg-white w-full", props.className)}>
+      <select
+        value={props.renderer} // ...force the select's value to match the state variable...
+        onChange={(e) => props.setRenderer(e.target.value)} // ... and update the state variable on any change!
+      >
+        <option value="pdf">PDF</option>
+        <option value="web">Web</option>
+      </select>
+    </div>
   );
 }
 
@@ -158,15 +185,21 @@ function App() {
   return (
     <ThemeProvider renderers={RENDERERS} theme="light">
       <RendererContext.Provider value={renderer}>
-        <RendererSelector renderer={renderer} setRenderer={setRenderer} />
-        <div className="flex flex-row gap-4  p-4">
+        <RendererSelector
+          className="sticky top-0"
+          renderer={renderer}
+          setRenderer={setRenderer}
+        />
+        <div className="grid grid-cols-3 gap-4 p-4">
           <YamlRenderer
             title="Simple Paragraph"
             yaml={`
   type: alternatives
   children:
+
   - type: paragraph
     children:
+
     - type: text
       value: Hello World
       `}
@@ -177,8 +210,10 @@ function App() {
 
   type: alternatives
   children:
+
   - type: image
     url: http://pngimg.com/uploads/earth/earth_PNG39.png
+
   - type: image
     url: https://gifdb.com/images/high/earth-spinning-and-rotating-zxmey0cjachu1buc.gif
       `}
@@ -189,26 +224,63 @@ function App() {
 
   type: alternatives
   children:
+
   - type: container
     kind: figure
     children:
+
       - type: image
         url: http://pngimg.com/uploads/earth/earth_PNG39.png
+
       - type: paragraph
         children:
+
           - type: text
             value: A PNG of the earth
   
   - type: container
     kind: figure
     children:
+
       - type: image
         url: >-
           https://gifdb.com/images/high/earth-spinning-and-rotating-zxmey0cjachu1buc.gif
       - type: paragraph
         children:
+
           - type: text
             value: An animated GIF of the earth    `}
+          />
+          <YamlRenderer
+            title="HTML and an image"
+            yaml={`
+
+  type: alternatives
+  children:
+
+  - type: html
+    value: |-
+      <img src="https://wallpaperaccess.com/full/11104424.jpg" />
+      I'm an HTML element, seen on web only
+
+  - type: image
+    url: https://wallpaperaccess.com/full/11104424.jpg
+`}
+          />
+          <YamlRenderer
+            title="AnyWidget and a figure"
+            yaml={`
+
+  type: alternatives
+  children:
+
+  - type: anywidget
+    esm: https://github.com/jupyter-book/example-js-plugin/releases/download/v1.0.0/plugin.mjs
+    model: {}
+
+  - type: image
+    url: https://clipart-library.com/2023/Under_Construction_Warning_Sign_PNG_Clipart-839.png
+`}
           />
         </div>
       </RendererContext.Provider>
