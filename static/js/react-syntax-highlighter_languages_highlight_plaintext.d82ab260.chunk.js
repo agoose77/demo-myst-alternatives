@@ -1,0 +1,2 @@
+(self.webpackChunkdemo_myst_alternatives=self.webpackChunkdemo_myst_alternatives||[]).push([[2979],{502(e){e.exports=function(e){return{name:"Plain text",aliases:["text","txt"],disableAutodetect:!0}}}}]);
+//# sourceMappingURL=react-syntax-highlighter_languages_highlight_plaintext.d82ab260.chunk.js.map

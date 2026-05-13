@@ -1,0 +1,2 @@
+(self.webpackChunkdemo_myst_alternatives=self.webpackChunkdemo_myst_alternatives||[]).push([[6835],{9766(e){e.exports=function(e){const n={className:"literal",begin:/[+-]/,relevance:0};return{name:"Brainfuck",aliases:["bf"],contains:[e.COMMENT("[^\\[\\]\\.,\\+\\-<> \r\n]","[\\[\\]\\.,\\+\\-<> \r\n]",{returnEnd:!0,relevance:0}),{className:"title",begin:"[\\[\\]]",relevance:0},{className:"string",begin:"[\\.,]",relevance:0},{begin:/(?:\+\+|--)/,contains:[n]},n]}}}}]);
+//# sourceMappingURL=react-syntax-highlighter_languages_highlight_brainfuck.8e6b1110.chunk.js.map

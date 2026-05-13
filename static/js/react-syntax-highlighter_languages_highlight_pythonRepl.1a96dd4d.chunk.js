@@ -1,0 +1,2 @@
+(self.webpackChunkdemo_myst_alternatives=self.webpackChunkdemo_myst_alternatives||[]).push([[1895],{9097(e){e.exports=function(e){return{aliases:["pycon"],contains:[{className:"meta",starts:{end:/ |$/,starts:{end:"$",subLanguage:"python"}},variants:[{begin:/^>>>(?=[ ]|$)/},{begin:/^\.\.\.(?=[ ]|$)/}]}]}}}}]);
+//# sourceMappingURL=react-syntax-highlighter_languages_highlight_pythonRepl.1a96dd4d.chunk.js.map

@@ -1,0 +1,2 @@
+(self.webpackChunkdemo_myst_alternatives=self.webpackChunkdemo_myst_alternatives||[]).push([[8705],{599(e){e.exports=function(e){return{name:"Node REPL",contains:[{className:"meta",starts:{end:/ |$/,starts:{end:"$",subLanguage:"javascript"}},variants:[{begin:/^>(?=[ ]|$)/},{begin:/^\.\.\.(?=[ ]|$)/}]}]}}}}]);
+//# sourceMappingURL=react-syntax-highlighter_languages_highlight_nodeRepl.f2d2ce2d.chunk.js.map
